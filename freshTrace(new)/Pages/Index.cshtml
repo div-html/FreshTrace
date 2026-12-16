@@ -1,0 +1,81 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+@if (Model.IsAuthenticated)
+{
+    <section class="account-page" aria-labelledby="account-heading">
+        <div class="account-card">
+            <span class="account-card__eyebrow">FreshTrace dashboard</span>
+            <h1 id="account-heading">Welcome back.</h1>
+            <p>You are securely signed in and ready to trace every harvest from field to shelf.</p>
+            <form method="post" asp-page-handler="Logout">
+                <button class="login-button" type="submit">Sign out</button>
+            </form>
+        </div>
+    </section>
+}
+else
+{
+    <main class="login-page">
+        <section class="login-hero" aria-label="About FreshTrace">
+            <a class="login-brand" asp-page="/Index">FreshTrace</a>
+            <div class="login-hero__copy">
+                <h1>Trace every harvest,<br />from field to shelf.</h1>
+                <p>FreshTrace records every step a fresh product takes, from the farm to the shelf, so anyone can check where it came from.</p>
+            </div>
+            <p class="login-hero__audience">Farmers <span>·</span> Retailers <span>·</span> Transporters <span>·</span> Customers</p>
+        </section>
+
+        <section class="login-panel" aria-labelledby="login-heading">
+            <div class="login-panel__content">
+                <header class="login-heading">
+                    <h1 id="login-heading">Welcome back</h1>
+                    <p>Log in to your FreshTrace dashboard.</p>
+                </header>
+
+                <form class="login-form" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+                    <div class="form-field">
+                        <label asp-for="Input.EmailOrPhone"></label>
+                        <input asp-for="Input.EmailOrPhone" autocomplete="username" placeholder="name@example.com" autofocus />
+                        <span asp-validation-for="Input.EmailOrPhone" class="field-validation"></span>
+                    </div>
+
+                    <div class="form-field">
+                        <label asp-for="Input.Password"></label>
+                        <div class="password-field">
+                            <input asp-for="Input.Password" autocomplete="current-password" placeholder="••••••••••" />
+                        </div>
+                        <span asp-validation-for="Input.Password" class="field-validation"></span>
+                    </div>
+
+                    <div class="login-options">
+                        <label class="remember-option">
+                            <input asp-for="Input.RememberMe" />
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#forgot-password">Forgot password?</a>
+                    </div>
+
+                    <button class="login-button" type="submit">Log in</button>
+                </form>
+
+                <footer class="login-footer">
+                    <p>New to FreshTrace?</p>
+                    <a href="#create-account">Create an account</a>
+                    <nav aria-label="Footer links">
+                        <a asp-page="/Privacy">Privacy</a>
+                        <span>·</span>
+                        <a href="#terms">Terms</a>
+                        <span>·</span>
+                        <a href="#help">Help</a>
+                    </nav>
+                </footer>
+            </div>
+        </section>
+    </main>
+}

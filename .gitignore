@@ -1,0 +1,15 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# IDE and local tooling
+*.userosscache
+*.sln.docstates
+
+# Local secrets
+appsettings.Local.json
