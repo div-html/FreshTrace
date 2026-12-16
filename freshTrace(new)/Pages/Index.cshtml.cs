@@ -41,8 +41,8 @@ namespace freshTrace_new_.Pages
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.Name, _userStore.GetDisplayName()),
-                new Claim(ClaimTypes.NameIdentifier, _userStore.GetDisplayName())
+                new Claim(ClaimTypes.Name, _userStore.GetDisplayName(Input.EmailOrPhone)),
+                new Claim(ClaimTypes.NameIdentifier, Input.EmailOrPhone.Trim())
             };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);

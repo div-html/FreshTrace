@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 
 namespace freshTrace_new_.Services;
@@ -8,10 +9,21 @@ public sealed class ConfiguredUser
     public string PasswordHash { get; init; } = string.Empty;
 }
 
+public sealed class RegisteredUser
+{
+    public string EmailOrPhone { get; init; } = string.Empty;
+    public string FullName { get; init; } = string.Empty;
+    public string PasswordHash { get; init; } = string.Empty;
+    public string Role { get; init; } = string.Empty;
+}
+
 public sealed class ConfiguredUserStore
 {
     private readonly ConfiguredUser _user;
-    private readonly PasswordHasher<ConfiguredUser> _passwordHasher = new();
+    private readonly string _usersFilePath;
+    private readonly PasswordHasher<ConfiguredUser> _configuredPasswordHasher = new();
+    private readonly PasswordHasher<RegisteredUser> _registeredPasswordHasher = new();
+    private static readonly object FileLock = new();
 
     public ConfiguredUserStore(IConfiguration configuration)
     {
@@ -20,6 +32,8 @@ public sealed class ConfiguredUserStore
             Email = configuration["FreshTraceAuth:Email"]?.Trim() ?? string.Empty,
             PasswordHash = configuration["FreshTraceAuth:PasswordHash"] ?? string.Empty
         };
+
+        _usersFilePath = Path.Combine(AppContext.BaseDirectory, "App_Data", "users.json");
     }
 
     public bool IsConfigured =>
@@ -28,14 +42,95 @@ public sealed class ConfiguredUserStore
 
     public bool ValidateCredentials(string emailOrPhone, string password)
     {
-        if (!IsConfigured || !string.Equals(emailOrPhone.Trim(), _user.Email, StringComparison.OrdinalIgnoreCase))
+        var identifier = emailOrPhone.Trim();
+        if (IsConfigured && string.Equals(identifier, _user.Email, StringComparison.OrdinalIgnoreCase))
         {
-            return false;
+            var result = _configuredPasswordHasher.VerifyHashedPassword(_user, _user.PasswordHash, password);
+            return result is PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded;
         }
 
-        var result = _passwordHasher.VerifyHashedPassword(_user, _user.PasswordHash, password);
-        return result is PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded;
+        lock (FileLock)
+        {
+            var registeredUser = ReadUsers().FirstOrDefault(user =>
+                string.Equals(user.EmailOrPhone, identifier, StringComparison.OrdinalIgnoreCase));
+
+            if (registeredUser is null)
+            {
+                return false;
+            }
+
+            var result = _registeredPasswordHasher.VerifyHashedPassword(registeredUser, registeredUser.PasswordHash, password);
+            return result is PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded;
+        }
     }
 
-    public string GetDisplayName() => _user.Email;
+    public bool TryRegister(string emailOrPhone, string fullName, string password, string role, out string error)
+    {
+        var identifier = emailOrPhone.Trim();
+        lock (FileLock)
+        {
+            var users = ReadUsers();
+            var alreadyExists = (IsConfigured && string.Equals(identifier, _user.Email, StringComparison.OrdinalIgnoreCase)) ||
+                users.Any(user => string.Equals(user.EmailOrPhone, identifier, StringComparison.OrdinalIgnoreCase));
+
+            if (alreadyExists)
+            {
+                error = "An account with those details already exists.";
+                return false;
+            }
+
+            var user = new RegisteredUser
+            {
+                EmailOrPhone = identifier,
+                FullName = fullName.Trim(),
+                PasswordHash = _registeredPasswordHasher.HashPassword(new RegisteredUser(), password),
+                Role = role
+            };
+            users.Add(user);
+            WriteUsers(users);
+            error = string.Empty;
+            return true;
+        }
+    }
+
+    public string GetDisplayName(string emailOrPhone)
+    {
+        if (IsConfigured && string.Equals(emailOrPhone.Trim(), _user.Email, StringComparison.OrdinalIgnoreCase))
+        {
+            return _user.Email;
+        }
+
+        lock (FileLock)
+        {
+            return ReadUsers().FirstOrDefault(user =>
+                string.Equals(user.EmailOrPhone, emailOrPhone.Trim(), StringComparison.OrdinalIgnoreCase))?.FullName ?? emailOrPhone.Trim();
+        }
+    }
+
+    private List<RegisteredUser> ReadUsers()
+    {
+        if (!File.Exists(_usersFilePath))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<RegisteredUser>>(File.ReadAllText(_usersFilePath)) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private void WriteUsers(List<RegisteredUser> users)
+    {
+        var directory = Path.GetDirectoryName(_usersFilePath)!;
+        Directory.CreateDirectory(directory);
+        var temporaryPath = $"{_usersFilePath}.{Guid.NewGuid():N}.tmp";
+        var json = JsonSerializer.Serialize(users, new JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(temporaryPath, json);
+        File.Move(temporaryPath, _usersFilePath, true);
+    }
 }

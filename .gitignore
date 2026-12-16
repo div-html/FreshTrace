@@ -13,3 +13,6 @@
 
 # Local secrets
 appsettings.Local.json
+
+# Runtime user data
+App_Data/

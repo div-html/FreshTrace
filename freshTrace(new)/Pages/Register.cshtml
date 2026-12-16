@@ -1,0 +1,73 @@
+@page
+@model RegisterModel
+@{
+	ViewData["Title"] = "Create your account";
+}
+
+<main class="register-page">
+	<section class="login-hero register-hero" aria-label="About FreshTrace">
+		<a class="login-brand" asp-page="/Index">FreshTrace</a>
+		<div class="login-hero__copy">
+			<h1>Join the chain.<br />Trace with confidence.</h1>
+			<p>Tell us who you are and what you do, and we'll set up the right dashboard for you.</p>
+		</div>
+		<p class="login-hero__audience">Farmers <span>·</span> Retailers <span>·</span> Transporters <span>·</span> Customers</p>
+	</section>
+
+	<section class="login-panel register-panel" aria-labelledby="register-heading">
+		<div class="login-panel__content register-panel__content">
+			<header class="login-heading">
+				<h1 id="register-heading">Create your account</h1>
+				<p>It takes less than a minute.</p>
+			</header>
+
+			<form class="login-form register-form" method="post">
+				<div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+				<div class="form-field">
+					<label asp-for="Input.FullName"></label>
+					<input asp-for="Input.FullName" autocomplete="name" placeholder="Your full name" autofocus />
+					<span asp-validation-for="Input.FullName" class="field-validation"></span>
+				</div>
+
+				<div class="form-field">
+					<label asp-for="Input.EmailOrPhone"></label>
+					<input asp-for="Input.EmailOrPhone" autocomplete="username" placeholder="name@example.com" />
+					<span asp-validation-for="Input.EmailOrPhone" class="field-validation"></span>
+				</div>
+
+				<div class="form-field">
+					<label asp-for="Input.Password"></label>
+					<input asp-for="Input.Password" autocomplete="new-password" placeholder="At least 8 characters" />
+					<span asp-validation-for="Input.Password" class="field-validation"></span>
+				</div>
+
+				<div class="form-field">
+					<label asp-for="Input.ConfirmPassword"></label>
+					<input asp-for="Input.ConfirmPassword" autocomplete="new-password" placeholder="Enter your password again" />
+					<span asp-validation-for="Input.ConfirmPassword" class="field-validation"></span>
+				</div>
+
+				<fieldset class="role-fieldset">
+					<legend asp-for="Input.Role">I am a</legend>
+					<div class="role-options">
+						@foreach (var role in Model.Roles)
+						{
+							<label class="role-card">
+								<input asp-for="Input.Role" type="radio" value="@role" />
+								<span>@role</span>
+							</label>
+						}
+					</div>
+					<span asp-validation-for="Input.Role" class="field-validation"></span>
+				</fieldset>
+
+				<button class="login-button" type="submit">Create account</button>
+			</form>
+
+			<footer class="login-footer register-footer">
+				<p>Already have an account? <a asp-page="/Index">Log in</a></p>
+			</footer>
+		</div>
+	</section>
+</main>
