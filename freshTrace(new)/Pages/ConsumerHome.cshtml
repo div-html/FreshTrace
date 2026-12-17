@@ -1,0 +1,99 @@
+@page
+@model ConsumerHomeModel
+@{
+    ViewData["Title"] = "Track your food";
+}
+
+<main class="consumer-home">
+    <header class="consumer-nav">
+        <a class="consumer-brand" asp-page="/ConsumerHome">FreshTrace</a>
+        <nav aria-label="Consumer navigation">
+            <a href="#how-it-works">How it works</a>
+            <a href="#my-scans">My scans</a>
+            <a href="#help">Help</a>
+            <form method="post" asp-page="/Index" asp-page-handler="Logout">
+                <button class="consumer-logout" type="submit">Log out</button>
+            </form>
+        </nav>
+    </header>
+
+    <section class="consumer-hero" aria-labelledby="consumer-heading">
+        <div class="consumer-intro">
+            <p class="consumer-eyebrow">Farm-to-shelf transparency</p>
+            <h1 id="consumer-heading">Know exactly where<br />your food came from.</h1>
+            <p class="consumer-description">Scan the QR code on any FreshTrace product to see its full journey, from the farm it grew on to the shelf you picked it from.</p>
+            <div class="scan-panel">
+                <p class="scan-panel__label">Trace a product</p>
+                <p class="scan-panel__hint">Enter the batch code printed on the product label.</p>
+                <form class="batch-search" method="post">
+                    <label class="visually-hidden" asp-for="BatchCode">Batch code</label>
+                    <input asp-for="BatchCode" placeholder="Enter batch code" autocomplete="off" />
+                    <button class="batch-button" type="submit">Trace batch</button>
+                </form>
+                <span asp-validation-for="BatchCode" class="consumer-validation"></span>
+                <a class="scan-button" href="#how-it-works">Scan QR code with camera</a>
+                <p class="scan-note">Every scan you make is saved under My scans.</p>
+                @if (!string.IsNullOrWhiteSpace(Model.LookupMessage))
+                {
+                    <p class="lookup-message">@Model.LookupMessage</p>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="consumer-facts" aria-labelledby="facts-heading">
+        <div class="consumer-section-heading">
+            <p class="consumer-eyebrow">How it works</p>
+            <h2 id="facts-heading">Everything behind a single scan</h2>
+            <p>Six things every FreshTrace batch can tell you.</p>
+        </div>
+        <div class="fact-grid">
+            <article class="fact-card"><h3>Farm of origin</h3><p>The farm, its location and the farmer who grew it.</p></article>
+            <article class="fact-card"><h3>Harvest details</h3><p>When it was picked, and how it was grown and handled.</p></article>
+            <article class="fact-card"><h3>Processing history</h3><p>Washing, sorting and packing steps, with dates.</p></article>
+            <article class="fact-card"><h3>Quality results</h3><p>Test results and grades recorded for this batch.</p></article>
+            <article class="fact-card"><h3>Shipment journey</h3><p>Every checkpoint on the way to the shelf.</p></article>
+            <article class="fact-card"><h3>Ownership chain</h3><p>Each hand it passed through, from farmer to retailer.</p></article>
+        </div>
+    </section>
+
+    <section class="consumer-verification" aria-labelledby="verification-heading">
+        <div class="verification-copy">
+            <p class="consumer-eyebrow">Verified supply chain</p>
+            <h2 id="verification-heading">Checked against registered<br />batch records.</h2>
+            <p>Each batch gets its own QR code when the farmer registers it. When you scan, FreshTrace matches the code to that record and tells you straight away if it is genuine.</p>
+            <p class="verification-note">A code that does not match a registered batch is shown as not verified.</p>
+        </div>
+        <ol class="trace-timeline" aria-label="Batch verification stages">
+            <svg class="trace-route" viewBox="0 0 24 240" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" d="M12 12V228" />
+            </svg>
+            <li><span>01</span><div><strong>Farm</strong><small>Harvested and registered</small></div></li>
+            <li><span>02</span><div><strong>Processing</strong><small>Washed, sorted, packed</small></div></li>
+            <li><span>03</span><div><strong>Transport</strong><small>Checkpoints logged</small></div></li>
+            <li><span>04</span><div><strong>Retailer</strong><small>Received and checked in</small></div></li>
+            <li><span>05</span><div><strong>You</strong><small>Scanned and verified</small></div></li>
+        </ol>
+    </section>
+
+    <section id="my-scans" class="consumer-logging" aria-labelledby="logging-heading">
+        <div>
+            <p class="consumer-eyebrow">My scans</p>
+            <h2 id="logging-heading">Every scan is logged</h2>
+            <p>Each scan is saved with its time and batch code. That lets FreshTrace spot unusual patterns, like the same code scanned again and again in different places, and flag it for review.</p>
+        </div>
+        <div id="help" class="consumer-support">
+            <a class="report-button" href="mailto:support@freshtrace.example">Report a suspicious product</a>
+            <small>Tell us if a code looks wrong or will not verify.</small>
+        </div>
+    </section>
+
+    <footer class="consumer-footer">
+        <a asp-page="/ConsumerHome">FreshTrace</a>
+        <nav aria-label="Footer navigation">
+            <a asp-page="/Privacy">Privacy</a>
+            <a href="#help">Terms</a>
+            <a href="mailto:support@freshtrace.example">Help</a>
+        </nav>
+    </footer>
+</main>

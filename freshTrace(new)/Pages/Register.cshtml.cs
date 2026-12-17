@@ -60,7 +60,9 @@ public sealed class RegisterModel : PageModel
             principal,
             new AuthenticationProperties { AllowRefresh = true });
 
-        return RedirectToPage("/Index");
+        return string.Equals(Input.Role, "Customer", StringComparison.Ordinal)
+            ? RedirectToPage("/ConsumerHome")
+            : RedirectToPage("/Index");
     }
 
     public sealed class RegistrationInput

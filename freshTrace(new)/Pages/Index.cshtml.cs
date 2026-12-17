@@ -39,11 +39,17 @@ namespace freshTrace_new_.Pages
                 return Page();
             }
 
-            var claims = new[]
+            var role = _userStore.GetRole(Input.EmailOrPhone);
+            var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Name, _userStore.GetDisplayName(Input.EmailOrPhone)),
-                new Claim(ClaimTypes.NameIdentifier, Input.EmailOrPhone.Trim())
+                new(ClaimTypes.Name, _userStore.GetDisplayName(Input.EmailOrPhone)),
+                new(ClaimTypes.NameIdentifier, Input.EmailOrPhone.Trim())
             };
+            if (!string.IsNullOrWhiteSpace(role))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
 
@@ -56,7 +62,9 @@ namespace freshTrace_new_.Pages
                     AllowRefresh = true
                 });
 
-            return RedirectToPage();
+            return string.Equals(role, "Customer", StringComparison.Ordinal)
+                ? RedirectToPage("/ConsumerHome")
+                : RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostLogoutAsync()

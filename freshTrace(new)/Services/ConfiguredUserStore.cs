@@ -107,6 +107,15 @@ public sealed class ConfiguredUserStore
         }
     }
 
+    public string? GetRole(string emailOrPhone)
+    {
+        lock (FileLock)
+        {
+            return ReadUsers().FirstOrDefault(user =>
+                string.Equals(user.EmailOrPhone, emailOrPhone.Trim(), StringComparison.OrdinalIgnoreCase))?.Role;
+        }
+    }
+
     private List<RegisteredUser> ReadUsers()
     {
         if (!File.Exists(_usersFilePath))
