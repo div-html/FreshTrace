@@ -1,0 +1,54 @@
+@page
+@model DashboardModel
+@{
+	ViewData["Title"] = $"{Model.Role} dashboard";
+}
+
+<main class="role-dashboard">
+	<header class="consumer-nav dashboard-nav">
+		<a class="consumer-brand" asp-page="/Dashboard">FreshTrace</a>
+		<nav aria-label="Dashboard navigation">
+			<a asp-page="/Profile">Profile</a>
+			<form method="post" asp-page="/Index" asp-page-handler="Logout">
+				<button class="consumer-logout" type="submit">Log out</button>
+			</form>
+		</nav>
+	</header>
+
+	<section class="dashboard-content" aria-labelledby="dashboard-heading">
+		<p class="consumer-eyebrow">@Model.Role workspace</p>
+		<h1 id="dashboard-heading">Welcome, @Model.DisplayName.</h1>
+		<p class="dashboard-intro">Your FreshTrace tools are ready. This role dashboard is a sample starting point for managing your supply-chain work.</p>
+
+		@switch (Model.Role)
+		{
+			case "Farmer":
+				<div class="dashboard-grid">
+					<article class="dashboard-card"><h2>Register harvest</h2><p>Create a batch record with farm origin, harvest date, and quality information.</p><span class="dashboard-card__status">Coming soon</span></article>
+					<article class="dashboard-card"><h2>Active batches</h2><p>Review batches currently moving through processing and shipment.</p><span class="dashboard-card__status">Coming soon</span></article>
+					<article class="dashboard-card"><h2>Farm profile</h2><p>Keep your farm identity and registration information current.</p><span class="dashboard-card__status">Coming soon</span></article>
+				</div>
+				break;
+			case "Transporter":
+				<div class="dashboard-grid">
+					<article class="dashboard-card"><h2>Shipment checkpoints</h2><p>Log pickup, transit, and delivery checkpoints for registered batches.</p><span class="dashboard-card__status">Coming soon</span></article>
+					<article class="dashboard-card"><h2>Assigned shipments</h2><p>See the batches assigned to your transport route.</p><span class="dashboard-card__status">Coming soon</span></article>
+					<article class="dashboard-card"><h2>Delivery history</h2><p>Review completed journeys and recorded delivery events.</p><span class="dashboard-card__status">Coming soon</span></article>
+				</div>
+				break;
+			case "Retailer":
+				<div class="dashboard-grid">
+					<article class="dashboard-card"><h2>Receive inventory</h2><p>Confirm delivery and ownership transfer for incoming batches.</p><span class="dashboard-card__status">Coming soon</span></article>
+					<article class="dashboard-card"><h2>Store batches</h2><p>Review verified products currently available at your locations.</p><span class="dashboard-card__status">Coming soon</span></article>
+					<article class="dashboard-card"><h2>Customer scans</h2><p>Monitor traceability activity for products on your shelves.</p><span class="dashboard-card__status">Coming soon</span></article>
+				</div>
+				break;
+			default:
+				<div class="dashboard-grid">
+					<article class="dashboard-card"><h2>Account overview</h2><p>Manage your profile and account access settings.</p><a class="dashboard-card__link" asp-page="/Profile">Open profile</a></article>
+					<article class="dashboard-card"><h2>Role access</h2><p>Your account is authenticated with role-based access controls.</p><span class="dashboard-card__status">Active</span></article>
+				</div>
+				break;
+		}
+	</section>
+</main>

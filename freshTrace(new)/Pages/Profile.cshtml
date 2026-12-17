@@ -1,0 +1,31 @@
+@page
+@model ProfileModel
+@{
+	ViewData["Title"] = "Profile";
+}
+
+<main class="account-page auth-page">
+	<section class="account-card auth-card" aria-labelledby="profile-heading">
+		<span class="account-card__eyebrow">Account settings</span>
+		<h1 id="profile-heading">Your profile</h1>
+		<p>Update the name shown across your FreshTrace dashboard.</p>
+		@if (Model.StatusMessage is not null)
+		{
+			<p class="auth-success" role="status">@Model.StatusMessage</p>
+		}
+		<form method="post" class="auth-form">
+			<div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+			<div class="form-field">
+				<label asp-for="Input.FullName"></label>
+				<input asp-for="Input.FullName" autocomplete="name" autofocus />
+				<span asp-validation-for="Input.FullName" class="field-validation"></span>
+			</div>
+			<div class="profile-meta">
+				<span>Login</span><strong>@Model.Identifier</strong>
+				<span>Role</span><strong>@Model.Role</strong>
+			</div>
+			<button class="login-button" type="submit">Save profile</button>
+		</form>
+		<a class="auth-secondary-link" asp-page="/Dashboard">Back to dashboard</a>
+	</section>
+</main>

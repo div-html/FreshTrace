@@ -62,9 +62,7 @@ namespace freshTrace_new_.Pages
                     AllowRefresh = true
                 });
 
-            return string.Equals(role, "Customer", StringComparison.Ordinal)
-                ? RedirectToPage("/ConsumerHome")
-                : RedirectToPage();
+            return RedirectToPage("/Dashboard");
         }
 
         public async Task<IActionResult> OnPostLogoutAsync()

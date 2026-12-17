@@ -58,7 +58,7 @@ else
                             <input asp-for="Input.RememberMe" />
                             <span>Remember me</span>
                         </label>
-                        <a href="#forgot-password">Forgot password?</a>
+                         <a asp-page="/ForgotPassword">Forgot password?</a>
                     </div>
 
                     <button class="login-button" type="submit">Log in</button>
@@ -66,7 +66,7 @@ else
 
                 <footer class="login-footer">
                     <p>New to FreshTrace?</p>
-                    <a asp-page="/Register">Create an account</a>
+                    <a class="auth-action-button auth-action-button--secondary create-account-link" asp-page="/Register">Create an account</a>
                     <nav aria-label="Footer links">
                         <a asp-page="/Privacy">Privacy</a>
                         <span>·</span>

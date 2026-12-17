@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 
@@ -11,10 +13,10 @@ public sealed class ConfiguredUser
 
 public sealed class RegisteredUser
 {
-    public string EmailOrPhone { get; init; } = string.Empty;
-    public string FullName { get; init; } = string.Empty;
-    public string PasswordHash { get; init; } = string.Empty;
-    public string Role { get; init; } = string.Empty;
+    public string EmailOrPhone { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
 }
 
 public sealed class ConfiguredUserStore
@@ -24,6 +26,7 @@ public sealed class ConfiguredUserStore
     private readonly PasswordHasher<ConfiguredUser> _configuredPasswordHasher = new();
     private readonly PasswordHasher<RegisteredUser> _registeredPasswordHasher = new();
     private static readonly object FileLock = new();
+    private readonly Dictionary<string, (string Token, DateTimeOffset Expires)> _resetTokens = new(StringComparer.OrdinalIgnoreCase);
 
     public ConfiguredUserStore(IConfiguration configuration)
     {
@@ -34,6 +37,81 @@ public sealed class ConfiguredUserStore
         };
 
         _usersFilePath = Path.Combine(AppContext.BaseDirectory, "App_Data", "users.json");
+    }
+
+    public RegisteredUser? GetUser(string emailOrPhone)
+    {
+        var identifier = emailOrPhone.Trim();
+        lock (FileLock)
+        {
+            return ReadUsers().FirstOrDefault(user =>
+                string.Equals(user.EmailOrPhone, identifier, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    public bool TryUpdateProfile(string emailOrPhone, string fullName, out string error)
+    {
+        var identifier = emailOrPhone.Trim();
+        lock (FileLock)
+        {
+            var users = ReadUsers();
+            var user = users.FirstOrDefault(item =>
+                string.Equals(item.EmailOrPhone, identifier, StringComparison.OrdinalIgnoreCase));
+            if (user is null)
+            {
+                error = "The account could not be found.";
+                return false;
+            }
+
+            user.FullName = fullName.Trim();
+            WriteUsers(users);
+            error = string.Empty;
+            return true;
+        }
+    }
+
+    public string? CreatePasswordResetToken(string emailOrPhone)
+    {
+        var identifier = emailOrPhone.Trim();
+        lock (FileLock)
+        {
+            if (ReadUsers().All(user => !string.Equals(user.EmailOrPhone, identifier, StringComparison.OrdinalIgnoreCase)))
+            {
+                return null;
+            }
+
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            _resetTokens[identifier] = (token, DateTimeOffset.UtcNow.AddMinutes(15));
+            return token;
+        }
+    }
+
+    public bool TryResetPassword(string emailOrPhone, string token, string newPassword)
+    {
+        var identifier = emailOrPhone.Trim();
+        lock (FileLock)
+        {
+            if (!_resetTokens.TryGetValue(identifier, out var reset) ||
+                reset.Expires < DateTimeOffset.UtcNow ||
+                !CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(reset.Token), Encoding.UTF8.GetBytes(token)))
+            {
+                return false;
+            }
+
+            var users = ReadUsers();
+            var user = users.FirstOrDefault(item =>
+                string.Equals(item.EmailOrPhone, identifier, StringComparison.OrdinalIgnoreCase));
+            if (user is null)
+            {
+                return false;
+            }
+
+            user.PasswordHash = _registeredPasswordHasher.HashPassword(user, newPassword);
+            WriteUsers(users);
+            _resetTokens.Remove(identifier);
+            return true;
+        }
     }
 
     public bool IsConfigured =>
