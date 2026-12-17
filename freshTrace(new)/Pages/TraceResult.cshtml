@@ -1,0 +1,59 @@
+@page
+@model TraceResultModel
+@{
+	ViewData["Title"] = "Trace result";
+}
+
+<main class="trace-result-page">
+	<header class="consumer-nav trace-result-nav">
+		<a class="consumer-brand" asp-page="/ConsumerHome">FreshTrace</a>
+		<nav aria-label="Trace result navigation">
+			<a asp-page="/ConsumerHome">Trace another batch</a>
+			<form method="post" asp-page="/Index" asp-page-handler="Logout">
+				<button class="consumer-logout" type="submit">Log out</button>
+			</form>
+		</nav>
+	</header>
+
+	<section class="trace-result-content" aria-labelledby="trace-result-heading">
+		@if (!Model.HasLookup)
+		{
+			<div class="trace-empty-state">
+				<p class="consumer-eyebrow">No batch selected</p>
+				<h1 id="trace-result-heading">Enter a batch code to view its journey.</h1>
+				<a class="trace-result-link" asp-page="/ConsumerHome">Return to batch lookup</a>
+			</div>
+		}
+		else if (Model.TraceRecord is null)
+		{
+			<div class="trace-empty-state trace-empty-state--unverified">
+				<p class="consumer-eyebrow">Authenticity could not be confirmed</p>
+				<h1 id="trace-result-heading">Batch @Model.BatchCode is not verified.</h1>
+				<p>No registered batch record matched this code. Check the code on the product label or report a suspicious product.</p>
+				<a class="trace-result-link" asp-page="/ConsumerHome">Try another batch code</a>
+			</div>
+		}
+		else
+		{
+			<div class="trace-result-heading-row">
+				<div>
+					<p class="consumer-eyebrow">Authenticity confirmed</p>
+					<h1 id="trace-result-heading">The complete journey of @Model.TraceRecord.BatchCode</h1>
+					<p class="trace-result-intro">This sample batch was matched against FreshTrace registered batch records.</p>
+				</div>
+				<span class="authenticity-badge">Registered batch</span>
+			</div>
+
+			<div class="trace-detail-grid trace-detail-grid--result">
+				<article class="trace-detail"><h2>Farm of origin</h2><p>@Model.TraceRecord.FarmOfOrigin</p></article>
+				<article class="trace-detail"><h2>Harvest details</h2><p>@Model.TraceRecord.HarvestDetails</p></article>
+				<article class="trace-detail"><h2>Processing history</h2><p>@Model.TraceRecord.ProcessingHistory</p></article>
+				<article class="trace-detail"><h2>Quality results</h2><p>@Model.TraceRecord.QualityResults</p></article>
+				<article class="trace-detail"><h2>Shipment journey</h2><p>@Model.TraceRecord.ShipmentJourney</p></article>
+				<article class="trace-detail"><h2>Ownership chain</h2><p>@Model.TraceRecord.OwnershipChain</p></article>
+			</div>
+
+			<a class="trace-result-link" asp-page="/ConsumerHome">Trace another batch</a>
+		}
+	</section>
+</main>

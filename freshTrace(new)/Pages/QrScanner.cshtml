@@ -1,0 +1,138 @@
+@page
+@model QrScannerModel
+@{
+	ViewData["Title"] = "Scan QR code";
+}
+
+<main class="qr-scanner-page">
+	<header class="consumer-nav qr-scanner-nav">
+		<a class="consumer-brand" asp-page="/ConsumerHome">FreshTrace</a>
+		<nav aria-label="Scanner navigation">
+			<a asp-page="/ConsumerHome">Back to home</a>
+			<form method="post" asp-page="/Index" asp-page-handler="Logout">
+				<button class="consumer-logout" type="submit">Log out</button>
+			</form>
+		</nav>
+	</header>
+
+	<section class="qr-scanner-content" aria-labelledby="scanner-heading">
+		<div class="qr-scanner-copy">
+			<p class="consumer-eyebrow">Live product scan</p>
+			<h1 id="scanner-heading">Scan the QR code on your product.</h1>
+			<p>Allow camera access, then hold the product QR code inside the frame. After detection, FreshTrace will open the complete verified trace.</p>
+		</div>
+
+		<div class="qr-scanner-card">
+			<div class="qr-video-frame">
+				<video id="qrVideo" autoplay muted playsinline aria-label="Camera preview for QR scanning"></video>
+				<div class="qr-scan-guide" aria-hidden="true"></div>
+				<div id="qrCameraPlaceholder" class="qr-camera-placeholder">Starting camera...</div>
+			</div>
+			<p id="qrStatus" class="qr-status" role="status">Requesting camera access...</p>
+			<button id="qrStartButton" class="batch-button qr-start-button" type="button" hidden>Start camera</button>
+
+			<details class="qr-manual-fallback">
+				<summary>Camera not available?</summary>
+				<p>Enter the batch code manually to open the same trace result.</p>
+				<form class="batch-search" method="get" asp-page="/TraceResult">
+					<label class="visually-hidden" for="manualBatchCode">Batch code</label>
+					<input id="manualBatchCode" name="batchCode" placeholder="For example, FT-2041" autocomplete="off" required />
+					<button class="batch-button" type="submit">View trace</button>
+				</form>
+			</details>
+		</div>
+	</section>
+</main>
+
+@section Scripts {
+	<script>
+		(() => {
+			const video = document.getElementById('qrVideo');
+			const status = document.getElementById('qrStatus');
+			const placeholder = document.getElementById('qrCameraPlaceholder');
+			const startButton = document.getElementById('qrStartButton');
+			let stream;
+			let detector;
+			let scanning = false;
+
+			const setStatus = (message) => {
+				status.textContent = message;
+			};
+
+			const stopCamera = () => {
+				scanning = false;
+				if (stream) {
+					stream.getTracks().forEach(track => track.stop());
+					stream = undefined;
+				}
+			};
+
+			const showFallback = (message) => {
+				stopCamera();
+				placeholder.hidden = false;
+				placeholder.textContent = message;
+				startButton.hidden = false;
+			};
+
+			const scanFrame = async () => {
+				if (!scanning) {
+					return;
+				}
+
+				try {
+					const codes = await detector.detect(video);
+					if (codes.length > 0 && codes[0].rawValue) {
+						scanning = false;
+						setStatus('QR code detected. Opening trace details...');
+						stopCamera();
+						window.location.href = `/TraceResult?batchCode=${encodeURIComponent(codes[0].rawValue)}`;
+						return;
+					}
+				} catch {
+					setStatus('Keep the QR code inside the frame.');
+				}
+
+				window.requestAnimationFrame(scanFrame);
+			};
+
+			const startCamera = async () => {
+				startButton.hidden = true;
+				placeholder.hidden = false;
+				placeholder.textContent = 'Starting camera...';
+
+				if (!('mediaDevices' in navigator) || !navigator.mediaDevices.getUserMedia) {
+					showFallback('Camera access is not supported in this browser.');
+					setStatus('Use the manual batch-code form below.');
+					return;
+				}
+
+				if (!('BarcodeDetector' in window)) {
+					showFallback('QR detection is not supported in this browser.');
+					setStatus('Use a browser with QR detection or enter the code manually.');
+					return;
+				}
+
+				try {
+					detector = new BarcodeDetector({ formats: ['qr_code'] });
+					stream = await navigator.mediaDevices.getUserMedia({
+						video: { facingMode: { ideal: 'environment' } },
+						audio: false
+					});
+					video.srcObject = stream;
+					await video.play();
+					placeholder.hidden = true;
+					setStatus('Point your camera at the product QR code.');
+					scanning = true;
+					window.requestAnimationFrame(scanFrame);
+				} catch {
+					showFallback('Camera permission was denied or the camera is unavailable.');
+					setStatus('Allow camera access or use the manual batch-code form below.');
+				}
+			};
+
+			startButton.addEventListener('click', startCamera);
+			window.addEventListener('pagehide', stopCamera);
+			startCamera();
+		})();
+	</script>
+}

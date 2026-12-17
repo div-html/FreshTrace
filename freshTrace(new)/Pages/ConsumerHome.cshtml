@@ -25,18 +25,13 @@
             <div class="scan-panel">
                 <p class="scan-panel__label">Trace a product</p>
                 <p class="scan-panel__hint">Enter the batch code printed on the product label.</p>
-                <form class="batch-search" method="post">
-                    <label class="visually-hidden" asp-for="BatchCode">Batch code</label>
-                    <input asp-for="BatchCode" placeholder="Enter batch code" autocomplete="off" />
+                <form class="batch-search" method="get" asp-page="/TraceResult">
+                    <label class="visually-hidden" for="batchCode">Batch code</label>
+                    <input id="batchCode" name="batchCode" placeholder="Enter batch code" autocomplete="off" />
                     <button class="batch-button" type="submit">Trace batch</button>
                 </form>
-                <span asp-validation-for="BatchCode" class="consumer-validation"></span>
-                <a class="scan-button" href="#how-it-works">Scan QR code with camera</a>
+                <a class="scan-button" asp-page="/QrScanner">Scan QR code with camera</a>
                 <p class="scan-note">Every scan you make is saved under My scans.</p>
-                @if (!string.IsNullOrWhiteSpace(Model.LookupMessage))
-                {
-                    <p class="lookup-message">@Model.LookupMessage</p>
-                }
             </div>
         </div>
     </section>
